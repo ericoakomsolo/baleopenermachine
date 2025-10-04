@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Mesin Bale Opener</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #b3e5fc; /* biru muda */
+      display: flex;
+      min-height: 100vh; /* agar konten bisa menggulung bila perlu */
+    }
+
+    /* Sidebar kiri untuk logo */
+    .sidebar {
+      width: 100px;
+      background: #0288d1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 0;
+      gap: 20px;
+      box-sizing: border-box;
+    }
+
+    .sidebar img {
+      width: 80px;
+      height: auto;
+    }
+
+    /* Area utama */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start; 
+      align-items: center;
+      position: relative;
+      padding: 60px 20px; 
+      box-sizing: border-box;
+      overflow: auto; 
+    }
+
+    .menu-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 30px;
+      align-items: center;
+      justify-items: center;
+      width: 820px;            
+      max-width: calc(100% - 160px);
+      box-sizing: border-box;
+      margin: 0 auto;
+    }
+
+    .menu-button {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      border: none;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      color: white;
+      background: #0277bd;
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+      transition: transform 0.2s, box-shadow 0.3s;
+      display: flex;               
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;               
+      box-sizing: border-box;
+      white-space: normal;         
+      line-height: 1.1;
+    }
+
+    .menu-button:hover {
+      box-shadow: 0 0 20px #fff176;
+    }
+
+    .menu-button:active {
+      animation: shake 0.3s;
+    }
+
+    @keyframes shake {
+      0% { transform: translate(2px, 2px) rotate(0deg); }
+      20% { transform: translate(-2px, -2px) rotate(-1deg); }
+      40% { transform: translate(-2px, 2px) rotate(1deg); }
+      60% { transform: translate(2px, 2px) rotate(0deg); }
+      80% { transform: translate(2px, -2px) rotate(1deg); }
+      100% { transform: translate(0,0) rotate(0deg); }
+    }
+
+    .machine-image {
+      width: 250px;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+    }
+
+    /* Popup card */
+    .popup {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .popup-content {
+      background: white;
+      padding: 20px;
+      max-width: 500px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 0 15px rgba(0,0,0,0.4);
+      animation: fadeIn 0.3s;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9);}
+      to { opacity: 1; transform: scale(1);}
+    }
+
+    .popup-content p {
+      font-size: 16px;
+      margin-bottom: 20px;
+    }
+
+    .popup-content button {
+      background: #0288d1;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .back-button {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: #ef5350;
+      border: none;
+      color: white;
+      padding: 8px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: none;
+    }
+
+    @media (max-width: 760px) {
+      .menu-container {
+        width: 100%;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 20px;
+      }
+      .menu-button {
+        width: 140px;
+        height: 140px;
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar kiri -->
+  <div class="sidebar">
+    
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+    <button class="back-button" onclick="goBack()">⬅️ Kembali</button>
+    
+    <!-- Tambahkan deskripsi di awal -->
+    <h1>BALE OPENER MACHINE</h1>
+        <p>Mesin Bale Opener merupakan salah satu mesin utama dalam industri tekstil yang berfungsi untuk membuka, merapikan, dan mengatur bahan baku serat dari bentuk gumpalan (bale) menjadi aliran serat yang lebih teratur.
+      </p>
+    
+    <div class="menu-container" id="menuContainer">
+      <!-- Tombol akan diisi via JS -->
+    </div>
+  </div>
+
+  <!-- Popup -->
+  <div class="popup" id="popup">
+    <div class="popup-content">
+      <p id="popupText"></p>
+      <button onclick="popupContinue()">➡️ Lanjutkan</button>
+    </div>
+  </div>
+
+<script>
+/* -----------------------------
+   Struktur Data Menu
+------------------------------ */
+const menuData = {
+  title: "Menu Utama",
+  buttons: [
+    {
+      label: "Visualisasi Digital",
+      description: "Menu ini menampilkan simulasi kerja dan struktur mesin Bale Opener dalam bentuk gambar teknik, animasi, dan potongan gambar.",
+      submenu: [
+        { label: "Visualisasi Alur Kerja", description: "Representasi digital dari proses kerja mesin.", link: "https://drive.google.com/file/d/149Zg0PGhjuejqCORjvvHWNZ__mYySkro/view?usp=sharing" },
+        { label: "Exploded View Picture", description: "Gambar teknik bagian-bagian mesin terpisah.", link: "https://drive.google.com/file/d/1awkTeAjm6FH3wqBk1wmAXQYa90VoA7nz/view?usp=sharing" },
+        { label: "Exploded View Animation", description: "Animasi 3D proses perakitan/pembongkaran mesin.", link: "https://drive.google.com/file/d/1TS_g2-w5Ea_XscVxVmj-HtoETtjurWkV/view?usp=sharing" },
+        { label: "Section View", description: "Tampilan potongan melintang mesin.", link: "https://drive.google.com/file/d/1c7IOD04o8WyM-I7sZgyDLzQ2T3uv331L/view?usp=sharing" }
+      ]
+    },
+    {
+      label: "Assembly Drawing",
+      description: "Menu ini berisi gambar perakitan mesin, termasuk model 3D dan tampilan dari berbagai sudut.",
+      submenu: [
+        { label: "Model 3D Part", link: "https://drive.google.com/file/d/1eSpKDAoVAubfkcvFFjVLDNsj2C79PXn8/view?usp=sharing" },
+        { label: "Gambar Proyeksi", link: "https://drive.google.com/file/d/1X3m0hhAcut0_ZyVMim2CtNSyxLIS9TrY/view?usp=sharing" },
+        { label: "Rotation View", link: "https://drive.google.com/file/d/1HtH0VRh4JlyHGTH1DhWvlsn5ItDB0iwC/view?usp=sharing" },
+        { label: "Front View", link: "https://drive.google.com/file/d/1rsDtzQWfCWDcc9_bdi7dTWH3Sj3D1rM0/view?usp=sharing" },
+        { label: "Back View", link: "https://drive.google.com/file/d/1YVjnfivNNbkMezZ26yyq-a5Iqd4jS_CW/view?usp=sharing" },
+        { label: "Left View", link: "https://drive.google.com/file/d/1m78a3ky1EEs9flW7lzF_00cm4dt6ouCP/view?usp=sharing" },
+        { label: "Right View", link: "https://drive.google.com/file/d/13Zw6VGqMThUI2RYSzUSIepnOexVc_HuU/view?usp=sharing" },
+        { label: "Top View", link: "https://drive.google.com/file/d/1b0sf1Mh7kR5KB04htWRJHPZL6V7QQ99J/view?usp=sharing" },
+        { label: "Transmission Bale Opener", link: "https://drive.google.com/file/d/1Wk46BDTaGfZHcpt3ZsfzP-w8rz5aPQAc/view?usp=sharing" }
+      ]
+    },
+        {
+ label: "Komponen Bale Opener",
+      description: "Menu ini menampilkan masing-masing komponen penting Bale Opener lengkap dengan gambar proyeksi, rotasi 3D, dan animasi.",
+      submenu: [
+        {
+          label: "Feed Lattice",
+          description: "Sabuk pembawa bahan baku ke mesin.",
+          submenu: [
+            { label: "Gambar Proyeksi & Part 3D", link: "https://drive.google.com/file/d/1Rz-DGFoHUJFN_-HTR-Hq_SCAGniWVs0h/view?usp=sharing" },
+            { label: "Rotation View", link: "https://drive.google.com/file/d/1HDX0F2t1V2T6HHDKbAfPltPl8a-5_-1G/view?usp=sharing" }
+          ]
+        },
+        {
+          label: "Bottom Feed Lattice",
+          description: "Konveyor bawah pengatur kecepatan bahan.",
+          submenu: [
+            { label: "Gambar Proyeksi & Part 3D", link: "https://drive.google.com/file/d/1oV6asEcDxABQboDlbvShyQx3dOCjkpKk/view?usp=drive_link" },
+            { label: "Rotation View", link: "https://drive.google.com/file/d/1-SLkdN2SXx0D_kYVwvm1ZDZJZTuaUyiT/view?usp=sharing" }
+          ]
+        },
+        {
+          label: "Inclined Spiked Lattice",
+          description: "Konveyor miring dengan paku pemisah serat.",
+          submenu: [
+            { label: "Gambar Proyeksi & Part 3D", link: "https://drive.google.com/file/d/1HXRYGjtwQHvbFsAmSE-zw9AfFGIRiUcl/view?usp=sharing" },
+            { label: "Rotation View", link: "https://drive.google.com/file/d/1YQbFJXnDl7PfBvv1MoRKtVUVhp5dioUM/view?usp=sharing" },
+            { label: "Motion Inclined Spiked Lattice", link: "https://drive.google.com/file/d/1J2RjERVwJgTi7pJSD2XwjgwMACNJ4tQw/view?usp=sharing" }
+          ]
+        },
+        { label: "Wiper Roller", submenu: [
+          { label: "Gambar Proyeksi & Part 3D", link: "https://drive.google.com/file/d/1NtvDZr_KCAVals1GTTX5E4BF1zzf7yuB/view?usp=sharing" },
+          { label: "Rotation View", link: "https://drive.google.com/file/d/1B-trvrnQ4TX9HIhjmU0MdoipC38W_3gn/view?usp=sharing" }
+        ]},
+        { label: "Evener Roller", submenu: [
+          { label: "Gambar Proyeksi & Part 3D", link: "https://drive.google.com/file/d/1IeVXaADSVz8X7FDLtdwmMjnjO95ltzbq/view?usp=sharing" },
+          { label: "Rotation View", link: "https://drive.google.com/file/d/1khA9zV6GgXXIkArybdujDGVUcz9SBCXu/view?usp=sharing" }
+        ]},
+        { label: "Striper Roller", submenu: [
+          { label: "Gambar Proyeksi & Part 3D", link: "https://drive.google.com/file/d/1sxccuHOjS_LpLpqc9_QPk9kyXZGR8JH5/view?usp=sharing" },
+          { label: "Rotation View", link: "https://drive.google.com/file/d/1hsOKs7koJ5JFU0eac_lD0tMQhgmCJfJk/view?usp=sharing" }
+        ]},
+        { label: "Hopper", submenu: [
+          { label: "Gambar Proyeksi & Part 3D", link: "https://drive.google.com/file/d/1Xlk9ce54iXo2-oSdltRpmcLArVHt-E1a/view?usp=sharing" },
+          { label: "Rotation View", link: "https://drive.google.com/file/d/1gO9-QH_XLHVE7nDM5R2tjbX1ANCg-uWz/view?usp=sharing" }
+        ]},
+        { label: "Wall Mounted Bearing", submenu: [
+          { label: "Gambar Proyeksi & Part 3D", link: "https://drive.google.com/file/d/1gO9-QH_XLHVE7nDM5R2tjbX1ANCg-uWz/view?usp=sharing" },
+          { label: "Rotation View", link: "https://drive.google.com/file/d/1btiqmUccY_HXnaRqs2W2IAtKJ1F13m3O/view?usp=sharing" }
+        ]},
+        { label: "Roller Driver", link: "https://drive.google.com/file/d/14zSKFIcbJo0IYj81JVA3clgUpEptKie_/view?usp=sharing" },
+        { label: "Lattice Driver", link: "https://drive.google.com/file/d/1Eqq8OluiWO7nkLXs-ll-w0o1jpq71szF/view?usp=sharing" },
+        { label: "Lattice & Roller Motor", submenu: [
+          { label: "Gambar Proyeksi & Part 3D", link: "https://drive.google.com/file/d/1hpxvpX1COrk7bHPV5Tk92ugoJ6yeNr0H/view?usp=sharing" },
+          { label: "Rotation View", link: "https://drive.google.com/file/d/1487A_LLR_rB4g1wKh5Udnpwl1sqKHJEs/view?usp=sharing" }
+        ]},
+        { label: "Pulley", submenu: [
+          { label: "Gambar Proyeksi & Part 3D", link: "https://drive.google.com/file/d/1UNnYeWoF1d1HOEFq2VJGOwWWCklH1WX3/view?usp=sharing" },
+          { label: "Rotation View Pulley 60 240", link: "https://drive.google.com/file/d/1-nY17WhFfyPyer-9UESX51ahhlRquQ4j/view?usp=sharing" },
+          { label: "Rotation View Pulley 60 360", link: "https://drive.google.com/file/d/12BP2HbHhA5ThO557A0YVuHnYKQWPLhYM/view?usp=sharing" }
+        ]}
+      ]
+    }
+  ]
+};
+
+/* -----------------------------
+   Variabel Global
+------------------------------ */
+let currentMenu = menuData;
+let menuStack = [];
+let pendingSubmenu = null;
+
+/* -----------------------------
+   Fungsi Render Menu
+------------------------------ */
+function renderMenu(menu) {
+  const container = document.getElementById("menuContainer");
+  container.innerHTML = "";
+
+  menu.buttons?.forEach(btn => {
+    const button = document.createElement("button");
+    button.className = "menu-button";
+    button.textContent = btn.label;
+    button.onclick = () => showPopup(btn);
+    container.appendChild(button);
+  });
+
+  if(menu.submenu){
+    menu.submenu.forEach(btn => {
+      const button = document.createElement("button");
+      button.className = "menu-button";
+      button.textContent = btn.label;
+      button.onclick = () => {
+        if(btn.submenu) {
+          showPopup(btn);
+        } else if(btn.link) {
+          window.open(btn.link, "_blank");
+        }
+      };
+      container.appendChild(button);
+    });
+  }
+
+  document.querySelector(".back-button").style.display = 
+    (menuStack.length > 0) ? "block" : "none";
+}
+
+/* -----------------------------
+   Popup Handling
+------------------------------ */
+function showPopup(item) {
+  document.getElementById("popupText").textContent = item.description || "Lanjut ke submenu...";
+  document.getElementById("popup").style.display = "flex";
+  pendingSubmenu = item;
+}
+
+function popupContinue() {
+  document.getElementById("popup").style.display = "none";
+  if(pendingSubmenu.submenu) {
+    menuStack.push(currentMenu);
+    currentMenu = pendingSubmenu;
+    renderMenu(currentMenu);
+  } else if(pendingSubmenu.link) {
+    window.open(pendingSubmenu.link, "_blank");
+  }
+  pendingSubmenu = null;
+}
+
+/* -----------------------------
+   Navigasi Back
+------------------------------ */
+function goBack() {
+  if(menuStack.length > 0) {
+    currentMenu = menuStack.pop();
+    renderMenu(currentMenu);
+  }
+}
+
+/* -----------------------------
+   Init
+------------------------------ */
+window.onload = () => {
+  renderMenu(menuData);
+};
+</script>
+</body>
+</html>
